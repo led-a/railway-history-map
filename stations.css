@@ -1,0 +1,145 @@
+.leaflet-station-canvas {
+    position: absolute;
+    pointer-events: none;
+}
+
+.color-station {
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid #2e5e70;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.legend-station {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border: 1.5px solid #2e5e70;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.station-display-note {
+    margin: 3px 0 0 24px;
+    color: var(--color-muted, #70777b);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.route-stations {
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border, #d9dddf);
+}
+
+.route-stations[hidden] {
+    display: none !important;
+}
+
+.route-stations-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+
+.route-stations-heading h4 {
+    margin: 0;
+    color: var(--color-text, #30383d);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+#routeStationCount {
+    color: var(--color-muted, #70777b);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.route-station-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-height: 270px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    border: 1px solid var(--color-border, #d9dddf);
+    border-radius: 6px;
+    background: var(--color-panel, #fff);
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong, #c5cbcd) transparent;
+}
+
+.route-station-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    min-height: 31px;
+    padding: 0;
+    border-bottom: 1px solid #edf0f1;
+    color: var(--color-text, #30383d);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.route-station-list li:last-child {
+    border-bottom: 0;
+}
+
+.route-station-number {
+    width: 27px;
+    flex-shrink: 0;
+    color: var(--color-muted, #70777b);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.route-station-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.route-station-empty {
+    color: var(--color-muted, #70777b) !important;
+}
+
+.route-station-button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-height: 30px;
+    margin: 0;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.route-station-button:hover:not(:disabled) {
+    background: var(--color-primary-soft, #eaf1f2);
+    color: var(--color-primary-hover, #2e5e70);
+    box-shadow: none;
+}
+
+.route-station-button:active:not(:disabled) {
+    transform: none;
+    background: #dfeaec;
+    box-shadow: none;
+}
+
+.route-station-button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
