@@ -46,7 +46,7 @@
                     鉄道省
                 </label>
                 <label class="filter-option">
-                    <input type="checkbox" data-operator="other">
+                    <input type="checkbox" data-operator="other" checked>
                     <span class="filter-color color-other"></span>
                     その他
                 </label>
@@ -86,7 +86,7 @@
                     </section>
                 </div>
             </section>
-            <section class="panel-section data-information">
+            <section class="panel-section data-information" hidden>
                 <h2>データ情報</h2>
                 <div id="routeCount">路線データを読み込み中...</div>
                 <div id="dataStatus" role="status">初期化中...</div>
@@ -99,9 +99,9 @@
                 <strong>凡例</strong>
                 <span><i class="legend-line color-jr"></i>JR</span>
                 <span><i class="legend-line color-jnr"></i>国鉄</span>
-                <span><i class="legend-line color-ministry"></i>鉄道省</span>
+                <span><i class="legend-line color-ministry" hidden></i>鉄道省</span>
                 <span><i class="legend-line color-other"></i>その他</span>
-                <span><i class="legend-line color-unfinished"></i>未成線</span>
+                <span><i class="legend-line color-unfinished" hidden></i>未成線</span>
                 <span><i class="legend-station"></i>駅</span>
             </div>
         </section>

@@ -11,12 +11,14 @@ function compareStationOrder(a, b) {
     const bOrder = Number.isFinite(b.order) ? b.order : Number.MAX_SAFE_INTEGER;
 
     if (aOrder !== bOrder) return aOrder - bOrder;
+
     return (a.sourceOrder ?? 0) - (b.sourceOrder ?? 0) ||
         String(a.stationId ?? "").localeCompare(String(b.stationId ?? ""), "en");
 }
 
 function addOperatorCandidate(set, value) {
     if (!value) return;
+
     for (const name of String(value).split("・")) {
         const normalized = normalizeOperatorName(name);
         if (normalized) set.add(normalized);
@@ -64,7 +66,6 @@ export function createStationIndex(stationData) {
     }
 
     for (const rows of index.values()) {
-        // ID末尾の駅順番号を数値として扱う。新駅も番号に対応した路線上の位置へ入る。
         rows.sort(compareStationOrder);
     }
 
@@ -80,42 +81,59 @@ export function getStationsForRailway(stationIndex, railway, year, visibleRailwa
     const relatedRailways = railway.routeGroupKey
         ? visibleRailways.filter(route => route.routeGroupKey === railway.routeGroupKey)
         : visibleRailways.filter(route => routeKey(route.name) === routeKey(railway.name));
+
     const routeCandidates = relatedRailways.length > 0
         ? relatedRailways
         : [railway];
 
     const operatorCandidates = new Set();
+
     for (const route of routeCandidates) {
         addOperatorCandidate(operatorCandidates, route.originalOperator);
         addOperatorCandidate(operatorCandidates, route.operator);
         addOperatorCandidate(operatorCandidates, getOperatorNameAtYear(route, year));
-        if (route.formerJnr) addOperatorCandidate(operatorCandidates, "日本国有鉄道");
+
+        if (route.formerJnr) {
+            addOperatorCandidate(operatorCandidates, "日本国有鉄道");
+        }
     }
+
     addOperatorCandidate(operatorCandidates, railway.originalOperator);
     addOperatorCandidate(operatorCandidates, railway.operator);
     addOperatorCandidate(operatorCandidates, getOperatorNameAtYear(railway, year));
-    if (railway.formerJnr) addOperatorCandidate(operatorCandidates, "日本国有鉄道");
 
-    let matched = records.filter(record => operatorCandidates.has(record.operatorKey));
+    if (railway.formerJnr) {
+        addOperatorCandidate(operatorCandidates, "日本国有鉄道");
+    }
 
-    // N02補完データなどで事業者表記が異なる場合は、同名路線が単一事業者のときだけ補完する。
+    let matched = records.filter(record =>
+        operatorCandidates.has(record.operatorKey)
+    );
+
     if (matched.length === 0) {
         const uniqueOperators = new Set(records.map(record => record.operatorKey));
-        if (uniqueOperators.size === 1) matched = records;
+
+        if (uniqueOperators.size === 1) {
+            matched = records;
+        }
     }
 
     const active = matched.filter(record =>
-        year >= record.startYear && (record.endYear === null || year <= record.endYear)
+        year >= record.startYear &&
+        (record.endYear === null || year <= record.endYear)
     );
 
     const seen = new Set();
     const result = [];
+
     for (const station of active) {
         const dedupeKey = station.stationId
             ? `${station.stationId}|${station.name}`
             : `${station.name}|${station.lng}|${station.lat}`;
+
         if (seen.has(dedupeKey)) continue;
         seen.add(dedupeKey);
+
         result.push({
             name: station.name,
             stationId: station.stationId,

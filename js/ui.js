@@ -37,10 +37,10 @@ export function showRouteDetail(railway, year, stations = [], onStationSelect = 
     const operatorName = getOperatorDisplayNameAtYear(railway, year);
     const routeDisplayName = getRailwayDisplayName(railway, year);
     const n05Period = railway.source === "n05"
-        ? `<p><span class="detail-label">設置期間：</span>${railway.periodStart ?? "不明"}～${railway.periodEnd ?? "現在"}年</p>`
+        ? `<p><span class="detail-label">営業期間：</span>${railway.periodStart == null ? "不明" : `${railway.periodStart}年`}～${railway.periodEnd == null ? "現在" : `${railway.periodEnd}年`}</p>`
         : "";
     const opened = railway.opened
-        ? `<p><span class="detail-label">供用開始：</span>${escapeHtml(railway.opened)}年</p>`
+        ? `<p><span class="detail-label">開業：</span>${escapeHtml(railway.opened)}年</p>`
         : "";
     const closed = railway.closed
         ? `<p><span class="detail-label">廃止：</span>${escapeHtml(railway.closed)}</p>`
@@ -62,7 +62,7 @@ export function showRouteDetail(railway, year, stations = [], onStationSelect = 
         <h3>${escapeHtml(routeDisplayName)}</h3>
         <button type="button" id="clearRouteSelection" class="clear-route-selection">選択解除</button>
         <p><span class="detail-label">事業者：</span>${escapeHtml(operatorName || "未登録")}</p>
-        <p><span class="detail-label">表示年の状態：</span>${escapeHtml(railway.status || "未登録")}</p>
+        <p><span class="detail-label">${year}年時点の状態：</span>${escapeHtml(railway.status || "未登録")}</p>
         ${sectionCount}
         ${opened}
         ${n05Period}
@@ -71,7 +71,6 @@ export function showRouteDetail(railway, year, stations = [], onStationSelect = 
         ${transitionNote}
         ${snapshotNote}
         ${railway.description ? `<p>${escapeHtml(railway.description)}</p>` : ""}
-        <p><span class="detail-label">表示年代：</span>${year}年</p>
     `;
 
     renderRouteStations(railway, year, stations, onStationSelect);
