@@ -50,9 +50,10 @@ export function adaptN05(geojson) {
                 : periodStartRaw;
             const lineName = String(properties.N05_002 || "名称不明");
             const normalizedName = normalizeRouteName(lineName);
-            const routeGroupKey = normalizedName.length >= 3
-                ? `n05-name-${normalizedName}`
-                : `n05-name-${normalizedName}-operator-${normalizeOperatorName(originalOperator)}`;
+            const normalizedOperator = normalizeOperatorName(originalOperator);
+            const routeGroupKey = properties.N05_006
+                ? `n05-relation-${properties.N05_006}`
+                : `n05-name-${normalizedName}-operator-${normalizedOperator}`;
 
             return {
                 id: `n05-${index}`,
