@@ -1,0 +1,28 @@
+{
+    "operators": [
+        {
+            "id": "ministry",
+            "name": "鉄道省",
+            "type": "ministry",
+            "color": "#e59a37"
+        },
+        {
+            "id": "jnr",
+            "name": "日本国有鉄道",
+            "type": "jnr",
+            "color": "#39758c"
+        },
+        {
+            "id": "jr",
+            "name": "JRグループ",
+            "type": "jr",
+            "color": "#2E9D70"
+        },
+        {
+            "id": "other",
+            "name": "その他・未分類",
+            "type": "other",
+            "color": "#929ba6"
+        }
+    ]
+}
