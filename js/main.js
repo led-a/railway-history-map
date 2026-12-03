@@ -80,6 +80,7 @@ function handleSearch() {
 
 function selectRailway(railway) {
     selectedRailwayKey = getRailwayKey(railway);
+    updateSettingsTabLabels();
     showRouteDetail(
         railway,
         currentYear,
@@ -94,6 +95,7 @@ function clearRailwaySelection() {
     stationLayer?.clearFocusedStation();
     clearRouteDetail();
     selectedRailwayKey = null;
+    updateSettingsTabLabels();
 }
 
 function toggleRailwaySelection(railway) {
@@ -164,6 +166,23 @@ async function startApp() {
         updateDataStatus(error.message);
         document.querySelector("#routeCount").textContent = "路線データを読み込めませんでした。";
     }
+}
+
+function updateSettingsTabLabels() {
+    const hasSelection = selectedRailwayKey !== null;
+    const openButton = document.querySelector("#openSettingsButton");
+    const closeButton = document.querySelector("#closeSettingsButton");
+
+    openButton.lastChild.textContent = hasSelection
+        ? "設定/路線情報"
+        : "設定";
+
+    closeButton.lastChild.textContent = hasSelection
+        ? "設定/路線情報を閉じる"
+        : "設定を閉じる";
+
+    openButton.setAttribute("aria-label", hasSelection ? "設定・路線情報を開く" : "設定を開く");
+    closeButton.setAttribute("aria-label", hasSelection ? "設定・路線情報を閉じる" : "設定を閉じる");
 }
 
 startApp();
