@@ -3,7 +3,13 @@ import { getOperatorNameAtYear } from "./history.js";
 
 function routeKey(value) {
     const normalized = normalizeRouteName(value);
-    return normalized || String(value ?? "").normalize("NFKC").toLocaleLowerCase("ja").replace(/[\s　・]/g, "");
+    const fallback = String(value ?? "")
+        .normalize("NFKC")
+        .toLocaleLowerCase("ja")
+        .replace(/[（(].*?[）)]/g, "")
+        .replace(/[\s　・]/g, "");
+
+    return normalized || fallback;
 }
 
 function compareStationOrder(a, b) {
@@ -23,6 +29,94 @@ function addOperatorCandidate(set, value) {
         const normalized = normalizeOperatorName(name);
         if (normalized) set.add(normalized);
     }
+}
+
+function getRouteGroupIdentity(route) {
+    return `${route.source || "unknown"}::${route.routeGroupKey || route.id || routeKey(route.name)}`;
+}
+
+function getGeometryLines(geometry) {
+    if (!geometry) return [];
+
+    if (geometry.type === "LineString") {
+        return [geometry.coordinates];
+    }
+
+    if (geometry.type === "MultiLineString") {
+        return geometry.coordinates;
+    }
+
+    if (geometry.type === "GeometryCollection") {
+        return geometry.geometries.flatMap(getGeometryLines);
+    }
+
+    return [];
+}
+
+function getDistanceToSegment(lng, lat, a, b) {
+    const lngScale = 111320 * Math.cos(lat * Math.PI / 180);
+    const latScale = 110540;
+
+    const ax = (a[0] - lng) * lngScale;
+    const ay = (a[1] - lat) * latScale;
+    const bx = (b[0] - lng) * lngScale;
+    const by = (b[1] - lat) * latScale;
+
+    const dx = bx - ax;
+    const dy = by - ay;
+
+    const lengthSquared = dx * dx + dy * dy;
+
+    const t = lengthSquared === 0
+        ? 0
+        : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / lengthSquared));
+
+    return Math.hypot(ax + dx * t, ay + dy * t);
+}
+
+function getRouteDistanceMeters(station, routes) {
+    const lng = Number(station.lng);
+    const lat = Number(station.lat);
+
+    if (!Number.isFinite(lng) || !Number.isFinite(lat)) {
+        return Infinity;
+    }
+
+    let minimum = Infinity;
+
+    for (const route of routes) {
+        for (const line of getGeometryLines(route.geometry)) {
+            for (let i = 1; i < line.length; i++) {
+                minimum = Math.min(
+                    minimum,
+                    getDistanceToSegment(lng, lat, line[i - 1], line[i])
+                );
+            }
+
+            if (line.length === 1) {
+                minimum = Math.min(
+                    minimum,
+                    getDistanceToSegment(lng, lat, line[0], line[0])
+                );
+            }
+        }
+    }
+
+    return minimum;
+}
+
+function routeMatchesOperators(route, operatorCandidates, year) {
+    const candidates = new Set();
+
+    addOperatorCandidate(candidates, route.originalOperator);
+    addOperatorCandidate(candidates, route.operator);
+    addOperatorCandidate(candidates, getOperatorNameAtYear(route, year));
+
+    if (route.formerJnr) {
+        addOperatorCandidate(candidates, "日本国有鉄道");
+    }
+
+    return [...candidates].some(key => operatorCandidates.has(key));
 }
 
 export function createStationIndex(stationData) {
@@ -112,10 +206,55 @@ export function getStationsForRailway(stationIndex, railway, year, visibleRailwa
 
     if (matched.length === 0) {
         const uniqueOperators = new Set(records.map(record => record.operatorKey));
-
+    
         if (uniqueOperators.size === 1) {
             matched = records;
         }
+    }
+    
+    const spatialRouteGroups = new Map();
+    
+    for (const route of visibleRailways) {
+        if (route.source !== railway.source) continue;
+        if (routeKey(route.name) !== routeKey(railway.name)) continue;
+    
+        if (!routeMatchesOperators(route, operatorCandidates, year)) {
+            continue;
+        }
+    
+        const key = getRouteGroupIdentity(route);
+    
+        if (!spatialRouteGroups.has(key)) {
+            spatialRouteGroups.set(key, []);
+        }
+    
+        spatialRouteGroups.get(key).push(route);
+    }
+    
+    const selectedGroupKey = getRouteGroupIdentity(railway);
+    
+    if (
+        spatialRouteGroups.size > 1 &&
+        spatialRouteGroups.has(selectedGroupKey)
+    ) {
+        matched = matched.filter(station => {
+            const distances = [...spatialRouteGroups].map(([key, routes]) => ({
+                key,
+                distance: getRouteDistanceMeters(station, routes)
+            }));
+    
+            const selectedDistance = distances.find(
+                item => item.key === selectedGroupKey
+            )?.distance;
+    
+            if (!Number.isFinite(selectedDistance)) return true;
+    
+            const nearestDistance = Math.min(
+                ...distances.map(item => item.distance)
+            );
+    
+            return selectedDistance <= nearestDistance + 25;
+        });
     }
 
     const active = matched.filter(record =>
