@@ -866,8 +866,7 @@ input:focus-visible {
         height: 160px;
         min-width: 44px;
         min-height: 160px;
-        padding: 12px 7px;
-        gap: 8px;
+        gap: 2px;
     }
     
     .mobile-settings-open-tab {
