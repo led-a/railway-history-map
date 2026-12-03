@@ -5,9 +5,31 @@ function toYear(value) {
     return match ? Number(match[0]) : null;
 }
 
+export function getOperatorFilterKey(operatorType) {
+    return operatorType === "jr" || operatorType === "jnr"
+        ? "jr-family"
+        : operatorType;
+}
+
+function getN05OperatorPeriod(railway, year) {
+    if (!Array.isArray(railway.operatorPeriods)) return null;
+
+    return railway.operatorPeriods.find(period =>
+        year >= period.start &&
+        (period.end === null || period.end === Infinity || year <= period.end)
+    ) || null;
+}
+
 export function getOperatorAtYear(railway, year) {
-    if (railway.source === "n05" && railway.formerJnr) {
-        return year < 1987 ? "jnr" : "jr";
+    if (railway.source === "n05") {
+        const period = getN05OperatorPeriod(railway, year);
+        if (period) return period.operatorType;
+
+        if (Array.isArray(railway.operatorPeriods)) return null;
+
+        if (railway.formerJnr) {
+            return year < 1987 ? "jnr" : "jr";
+        }
     }
 
     if (!railway.history || railway.history.length === 0) {
@@ -25,10 +47,16 @@ export function getOperatorAtYear(railway, year) {
 }
 
 export function getOperatorNameAtYear(railway, year) {
-    if (railway.source === "n05" && railway.formerJnr) {
-        if (year < 1987) return "日本国有鉄道";
-        return railway.operator || "JR各社";
+    if (railway.source === "n05") {
+        const period = getN05OperatorPeriod(railway, year);
+        if (period) return period.operatorName;
+
+        if (railway.formerJnr) {
+            if (year < 1987) return "日本国有鉄道";
+            return railway.operator || "JR各社";
+        }
     }
+
     return railway.operator || "未登録";
 }
 
@@ -38,6 +66,7 @@ export function existsAtYear(railway, year) {
         const end = railway.periodEndRaw === 9999 || railway.periodEndRaw === "9999"
             ? null
             : toYear(railway.periodEnd ?? railway.periodEndRaw);
+
         return year >= start && (end === null || year <= end);
     }
 
@@ -66,7 +95,6 @@ export function hasHistoricalData(railways) {
     );
 }
 
-
 const DISPLAY_OPERATOR_NAMES = {
     "北海道旅客鉄道": "JR北海道",
     "東日本旅客鉄道": "JR東日本",
@@ -78,7 +106,7 @@ const DISPLAY_OPERATOR_NAMES = {
     "東京地下鉄": "東京メトロ"
 };
 
-function formatOperatorDisplayName(value) {
+export function formatOperatorDisplayName(value) {
     return String(value ?? "")
         .split("・")
         .map(part => part
@@ -94,6 +122,7 @@ function formatOperatorDisplayName(value) {
 
 export function getOperatorDisplayNameAtYear(railway, year) {
     if (!railway) return "未登録";
+
     return formatOperatorDisplayName(
         getOperatorNameAtYear(railway, year) ||
         railway.originalOperator ||
@@ -109,5 +138,6 @@ export function getRailwayDisplayName(railway, year) {
 
     if (!operatorName || operatorName === "未登録") return routeName || "名称未登録";
     if (!routeName) return operatorName;
+
     return `${operatorName} ${routeName}`;
 }
