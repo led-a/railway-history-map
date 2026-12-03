@@ -1,3 +1,4 @@
+// js/ui.js
 import {
     getOperatorDisplayNameAtYear,
     getRailwayDisplayName,
@@ -6,25 +7,14 @@ import {
 
 function formatN05RoutePeriods(railway) {
     const history = railway.routeHistory;
-
     if (!history || !Array.isArray(history.periods) || history.periods.length === 0) {
         return "不明";
     }
 
-    return history.periods.map((period, index) => {
-        let startLabel;
-
-        if (index === 0) {
-            if (Number.isInteger(history.openingYear)) {
-                startLabel = `${history.openingYear}年`;
-            } else if (period.start === 1950) {
-                startLabel = "1950年以前（正確な年不明）";
-            } else {
-                startLabel = "開始年不明";
-            }
-        } else {
-            startLabel = `${period.start}年`;
-        }
+    return history.periods.map(period => {
+        const startLabel = Number.isInteger(period.start)
+            ? `${period.start}年`
+            : "開始年不明";
 
         const endLabel = period.end === Infinity
             ? "現在"
