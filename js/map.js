@@ -241,9 +241,6 @@ export function renderRailways(railways, year = APP_CONFIG.timeline.initialYear)
     const groups = new Map();
 
     for (const railway of railways) {
-        // N05_002の路線名だけでまとめると、
-        // 「本線」という同名の別路線まで合体してしまう。
-        // N05_006由来のrouteGroupKeyを優先して区別する。
         const groupKey = railway.routeGroupKey
             ? JSON.stringify([
                 railway.source,
@@ -309,6 +306,11 @@ export function renderRailways(railways, year = APP_CONFIG.timeline.initialYear)
 
             layerCache.set(cacheKey, layer);
         }
+        
+        const currentRailway = group.railways[0];
+        
+        layer.setStyle(getRailwayStyle(currentRailway));
+        layer.railwayData = currentRailway;
 
         const displayName = escapeHtml(
             getRailwayDisplayName(group.railway, year)
