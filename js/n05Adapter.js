@@ -56,8 +56,10 @@ function getRouteOperatorPeriods(route) {
         }
 
         const jrStart = Math.max(start, 1987);
+
         if (end === null || end === Infinity || jrStart <= end) {
             const operatorName = route.operator || "JR各社";
+
             periods.push({
                 start: jrStart,
                 end,
@@ -123,6 +125,7 @@ function attachRouteHistory(routes) {
         if (!groups.has(route.routeGroupKey)) {
             groups.set(route.routeGroupKey, []);
         }
+
         groups.get(route.routeGroupKey).push(route);
     }
 
@@ -132,7 +135,9 @@ function attachRouteHistory(routes) {
             .filter(year => Number.isInteger(year) && year >= 1000 && year < 9999);
 
         const routeHistory = {
-            openingYear: openingYears.length > 0 ? Math.min(...openingYears) : null,
+            openingYear: openingYears.length > 0
+                ? Math.min(...openingYears)
+                : null,
             periods: mergeRoutePeriods(groupRoutes)
         };
 
@@ -154,7 +159,8 @@ export function adaptN05(geojson) {
             const originalOperator = String(properties.N05_003 || "");
             const institutionType = String(properties.N05_001 || "");
 
-            const formerJnr = institutionType === "1" || institutionType === "2" ||
+            const formerJnr = institutionType === "1" ||
+                institutionType === "2" ||
                 originalOperator.includes("旧国鉄") ||
                 originalOperator === "日本国有鉄道";
 
@@ -178,19 +184,27 @@ export function adaptN05(geojson) {
 
             const lineName = String(properties.N05_002 || "名称不明");
             const normalizedOperator = normalizeOperatorName(originalOperator);
-            const routeNameIdentity = normalizeText(lineName).replace(/[\s　・]/g, "");
+            const routeNameIdentity = normalizeText(lineName)
+                .replace(/[\s　・]/g, "");
 
-            const operatorIdentity = formerJnr ? "jr-family" : normalizedOperator;
+            const operatorIdentity = formerJnr
+                ? "jr-family"
+                : normalizedOperator;
 
-            // 関係IDは会社名や路線名が変わっても同じ地物を追跡するために使う。
-            const routeGroupKey = properties.N05_006
-                ? `n05-relation-${properties.N05_006}`
+            // 関係IDだけでは統合しない。
+            // 路線名も照合して、異なる路線の誤結合を防ぐ。
+            // 国鉄とJRは同じ系統として扱う。
+            // 同じ路線名・関係IDなら会社変更後も営業期間をまとめて管理する。
+            const relationshipId = String(properties.N05_006 || "").trim();
+
+            const routeGroupKey = relationshipId
+                ? `n05-relation-${relationshipId}-name-${routeNameIdentity}`
                 : `n05-name-${routeNameIdentity}-operator-${operatorIdentity}`;
 
             const route = {
                 id: `n05-${index}`,
                 routeGroupKey,
-                relationshipId: properties.N05_006 || null,
+                relationshipId: relationshipId || null,
                 name: lineName,
                 operator,
                 originalOperator,
@@ -203,7 +217,8 @@ export function adaptN05(geojson) {
                 periodEnd,
                 periodEndRaw,
                 isHistoricalVersion: Number.isInteger(periodEndRaw) &&
-                    periodEndRaw !== 999 && periodEndRaw !== 9999,
+                    periodEndRaw !== 999 &&
+                    periodEndRaw !== 9999,
                 geometryNote: properties.N05_009 || "",
                 transitionNote: properties.N05_008 || "",
                 history: null,
@@ -212,9 +227,11 @@ export function adaptN05(geojson) {
             };
 
             route.operatorPeriods = getRouteOperatorPeriods(route);
+
             return route;
         });
 
     attachRouteHistory(routes);
+
     return routes;
 }
