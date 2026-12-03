@@ -1,4 +1,8 @@
-import { getOperatorDisplayNameAtYear, getRailwayDisplayName } from "./history.js";
+import {
+    getOperatorDisplayNameAtYear,
+    getRailwayDisplayName,
+    formatOperatorDisplayName
+} from "./history.js";
 
 function formatN05RoutePeriods(railway) {
     const history = railway.routeHistory;
@@ -28,7 +32,11 @@ function formatN05RoutePeriods(railway) {
                 ? "終了年不明"
                 : `${period.end}年`;
 
-        return `${startLabel}〜${endLabel}`;
+        const operatorLabel = period.operatorName
+            ? `（${escapeHtml(formatOperatorDisplayName(period.operatorName))}）`
+            : "";
+
+        return `${startLabel}〜${endLabel}${operatorLabel}`;
     }).join("、");
 }
 
@@ -60,32 +68,33 @@ export function updateTimelineStatus(hasHistory) {
 export function showRouteDetail(railway, year, stations = [], onStationSelect = null) {
     const info = document.querySelector("#routeInfo");
     const container = info || document.querySelector("#routeDetail");
-    const operatorLabels = {
-        jr: "JR",
-        jnr: "日本国有鉄道",
-        ministry: "鉄道省",
-        other: "その他"
-    };
     const operatorName = getOperatorDisplayNameAtYear(railway, year);
     const routeDisplayName = getRailwayDisplayName(railway, year);
+
     const n05Period = railway.source === "n05"
         ? `<p><span class="detail-label">営業期間：</span>${escapeHtml(formatN05RoutePeriods(railway))}</p>`
         : "";
+
     const opened = railway.source !== "n05" && railway.opened
         ? `<p><span class="detail-label">開業：</span>${escapeHtml(railway.opened)}年</p>`
         : "";
+
     const closed = railway.source !== "n05" && railway.closed
         ? `<p><span class="detail-label">廃止：</span>${escapeHtml(railway.closed)}年</p>`
         : "";
+
     const sectionCount = railway.sectionCount > 1
         ? `<p><span class="detail-label">該当区間：</span>${railway.sectionCount.toLocaleString("ja-JP")}区間</p>`
         : "";
+
     const geometryNote = railway.geometryNote
         ? `<p><span class="detail-label">位置情報の注記：</span>${escapeHtml(railway.geometryNote)}</p>`
         : "";
+
     const transitionNote = railway.transitionNote
         ? `<p><span class="detail-label">変遷備考：</span>${escapeHtml(railway.transitionNote)}</p>`
         : "";
+
     const snapshotNote = railway.source === "n02Fallback"
         ? `<p class="detail-label">※ N02-21の2021年時点の補完データです。</p>`
         : "";
@@ -113,6 +122,7 @@ function renderRouteStations(railway, year, stations, onStationSelect) {
     const title = document.querySelector("#routeStationTitle");
     const count = document.querySelector("#routeStationCount");
     const list = document.querySelector("#routeStationList");
+
     if (!section || !title || !count || !list) return;
 
     title.textContent = `${getRailwayDisplayName(railway, year)}（${year}年時点の駅一覧）`;
@@ -126,6 +136,7 @@ function renderRouteStations(railway, year, stations, onStationSelect) {
         list.append(item);
     } else {
         const fragment = document.createDocumentFragment();
+
         stations.forEach((station, index) => {
             const item = document.createElement("li");
             const button = document.createElement("button");
@@ -134,15 +145,18 @@ function renderRouteStations(railway, year, stations, onStationSelect) {
 
             button.type = "button";
             button.className = "route-station-button";
-            button.disabled = !Number.isFinite(Number(station.lat)) || !Number.isFinite(Number(station.lng));
+            button.disabled = !Number.isFinite(Number(station.lat)) ||
+                !Number.isFinite(Number(station.lng));
             button.title = `${station.name}の位置へ移動`;
 
             number.className = "route-station-number";
             number.textContent = String(index + 1);
+
             name.className = "route-station-name";
             name.textContent = station.name;
 
             button.append(number, name);
+
             if (!button.disabled && typeof onStationSelect === "function") {
                 button.addEventListener("click", () => onStationSelect(station));
             }
@@ -150,6 +164,7 @@ function renderRouteStations(railway, year, stations, onStationSelect) {
             item.append(button);
             fragment.append(item);
         });
+
         list.append(fragment);
     }
 
@@ -164,10 +179,12 @@ export function renderSearchResults(results, onSelect, year = 2025) {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "search-result";
+
         button.innerHTML = `
             ${escapeHtml(getRailwayDisplayName(railway, year))}
             <small>${railway.sectionCount > 1 ? `${railway.sectionCount.toLocaleString("ja-JP")}区間` : ""}</small>
         `;
+
         button.addEventListener("click", () => onSelect(railway));
         container.append(button);
     });
@@ -183,6 +200,7 @@ export function clearRouteDetail() {
             <p class="empty-message">地図上の路線を選択すると、ここに情報が表示されます。</p>
         `;
     }
+
     if (section) section.hidden = true;
     if (list) list.replaceChildren();
 }
