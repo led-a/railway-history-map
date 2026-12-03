@@ -30,6 +30,11 @@ let selectedRailwayKey = null;
 let stationLayer = null;
 let stationIndex = null;
 
+function focusStationAndCloseSettings(station) {
+    stationLayer?.focusStation(station);
+    closeSettingsPanel();
+}
+
 function getRailwayKey(railway) {
     return railway.routeGroupKey || JSON.stringify([
         railway.source,
