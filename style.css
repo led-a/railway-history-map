@@ -819,24 +819,6 @@ input:focus-visible {
         background: var(--color-primary-soft);
     }
 
-    .timeline-container {
-        position: fixed;
-        right: 0;
-        bottom: 0;
-        width: var(--settings-panel-width);
-        height: var(--timeline-height);
-        min-height: var(--timeline-height);
-        z-index: 620;
-        border-top: 1px solid var(--color-border);
-        border-left: 1px solid var(--color-border);
-        background: var(--color-panel);
-        box-shadow: -5px 0 20px rgba(28, 52, 84, 0.12);
-        transform: translateX(100%);
-        visibility: hidden;
-        pointer-events: none;
-        transition: transform 0.24s ease, visibility 0s linear 0.24s;
-    }
-
     .timeline-heading {
         flex-wrap: wrap;
         row-gap: 2px;
