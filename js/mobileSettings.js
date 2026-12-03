@@ -26,6 +26,13 @@ export function closeSettingsPanel() {
     }
 }
 
+document.querySelector("#routeStationList")?.addEventListener("click", event => {
+    if (event.target instanceof Element &&
+        event.target.closest(".route-station-button")) {
+        closeSettingsPanel();
+    }
+}, true);
+
 setSettingsOpen(false, false);
 
 openButton.addEventListener("click", () => {
