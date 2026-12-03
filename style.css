@@ -674,3 +674,183 @@ input:focus-visible {
         animation-iteration-count: 1 !important;
     }
 }
+.settings-panel-header {
+    display: none;
+}
+
+.settings-backdrop,
+.mobile-settings-tab {
+    display: none;
+}
+
+.settings-close-button {
+    padding: 5px 11px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 6px;
+    background: var(--color-panel);
+    color: var(--color-muted);
+    font-size: 11px;
+}
+
+.settings-close-button:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary-hover);
+}
+
+@media (max-width: 700px) {
+    :root {
+        --settings-panel-width: min(360px, 90vw);
+    }
+
+    .main-layout {
+        flex-direction: column;
+    }
+
+    .map-container {
+        order: 1;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .sidebar {
+        position: fixed;
+        top: var(--header-height);
+        right: 0;
+        bottom: var(--timeline-height);
+        width: var(--settings-panel-width);
+        max-height: none;
+        flex: none;
+        order: initial;
+        overflow-x: hidden;
+        overflow-y: auto;
+        border: 0;
+        border-left: 1px solid var(--color-border);
+        background: var(--color-panel);
+        box-shadow: -5px 0 20px rgba(28, 52, 84, 0.12);
+        z-index: 620;
+        transform: translateX(100%);
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.24s ease, visibility 0s linear 0.24s;
+    }
+
+    .settings-panel-header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 15px;
+        border-bottom: 1px solid var(--color-border);
+        background: var(--color-panel);
+    }
+
+    .settings-panel-header strong {
+        font-size: 14px;
+        color: var(--color-text);
+    }
+
+    .settings-backdrop {
+        position: fixed;
+        top: var(--header-height);
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: rgba(20, 35, 45, 0.32);
+        box-shadow: none;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        z-index: 610;
+        transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+    }
+
+    .mobile-settings-tab {
+        position: fixed;
+        top: 50%;
+        right: 0;
+        z-index: 615;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-width: 0;
+        min-height: 88px;
+        padding: 14px 9px;
+        border: 1px solid var(--color-border-strong);
+        border-right: 0;
+        border-radius: 9px 0 0 9px;
+        background: var(--color-panel);
+        color: var(--color-primary-hover);
+        font-size: 12px;
+        font-weight: 700;
+        writing-mode: vertical-rl;
+        box-shadow: -2px 2px 9px rgba(28, 52, 84, 0.12);
+        transform: translateY(-50%);
+        transition: background-color 0.18s ease;
+    }
+
+    .mobile-settings-tab span {
+        color: var(--color-muted);
+        font-size: 17px;
+    }
+
+    .mobile-settings-tab:hover {
+        background: var(--color-primary-soft);
+    }
+
+    .timeline-container {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        width: var(--settings-panel-width);
+        height: var(--timeline-height);
+        min-height: var(--timeline-height);
+        z-index: 620;
+        border-top: 1px solid var(--color-border);
+        border-left: 1px solid var(--color-border);
+        background: var(--color-panel);
+        box-shadow: -5px 0 20px rgba(28, 52, 84, 0.12);
+        transform: translateX(100%);
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform 0.24s ease, visibility 0s linear 0.24s;
+    }
+
+    .timeline-heading {
+        flex-wrap: wrap;
+        row-gap: 2px;
+    }
+
+    #timelineStatus {
+        display: none;
+    }
+
+    body.settings-open .sidebar,
+    body.settings-open .timeline-container {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+        transition: transform 0.24s ease;
+    }
+
+    body.settings-open .settings-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity 0.24s ease;
+    }
+
+    body.settings-open .mobile-settings-tab {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
