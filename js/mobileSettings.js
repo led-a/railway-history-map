@@ -4,6 +4,11 @@ const backdrop = document.querySelector("#settingsBackdrop");
 
 function setSettingsOpen(open, restoreFocus = true) {
     document.body.classList.toggle("settings-open", open);
+
+    openButton.hidden = open;
+    closeButton.hidden = !open;
+    backdrop.hidden = !open;
+
     openButton.setAttribute("aria-expanded", String(open));
 
     if (!restoreFocus) return;
@@ -14,6 +19,8 @@ function setSettingsOpen(open, restoreFocus = true) {
         openButton.focus({ preventScroll: true });
     }
 }
+
+setSettingsOpen(false, false);
 
 openButton.addEventListener("click", () => {
     setSettingsOpen(true);
