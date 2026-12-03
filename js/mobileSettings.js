@@ -20,6 +20,12 @@ function setSettingsOpen(open, restoreFocus = true) {
     }
 }
 
+export function closeSettingsPanel() {
+    if (document.body.classList.contains("settings-open")) {
+        setSettingsOpen(false);
+    }
+}
+
 setSettingsOpen(false, false);
 
 openButton.addEventListener("click", () => {
