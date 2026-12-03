@@ -63,7 +63,7 @@ function refreshMap() {
                 selectedRailway,
                 currentYear,
                 getStationsForRailway(stationIndex, selectedRailway, currentYear, visibleRailways),
-                station => stationLayer?.focusStation(station)
+                station => focusStationAndCloseSettings(station)
             );
             focusRailway(selectedRailway, visibleRailways, currentYear);
         } else {
@@ -91,7 +91,7 @@ function selectRailway(railway) {
         railway,
         currentYear,
         getStationsForRailway(stationIndex, railway, currentYear, visibleRailways),
-        station => stationLayer?.focusStation(station)
+        station => focusStationAndCloseSettings(station)
     );
     focusRailway(railway, visibleRailways, currentYear);
 }
