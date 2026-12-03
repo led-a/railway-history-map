@@ -1,4 +1,3 @@
-// js/ui.js
 import {
     getOperatorDisplayNameAtYear,
     getRailwayDisplayName,
