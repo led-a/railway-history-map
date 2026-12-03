@@ -1,4 +1,5 @@
 import { APP_CONFIG } from "./config.js";
+import { getOperatorFilterKey } from "./history.js";
 
 function getStationOperatorType(operator, year) {
     if (operator.includes("鉄道省")) return "ministry";
@@ -26,7 +27,7 @@ const StationCanvasLayer = L.Layer.extend({
     initialize(data) {
         this._data = data;
         this._year = APP_CONFIG.timeline.initialYear;
-        this._operatorFilter = new Set(["jr"]);
+        this._operatorFilter = new Set(["jr-family"]);
         this._enabled = true;
         this._padding = 0.1;
         this._canvas = null;
@@ -53,7 +54,6 @@ const StationCanvasLayer = L.Layer.extend({
         this._context = this._canvas.getContext("2d", { alpha: true });
         pane.appendChild(this._canvas);
 
-        // Leafletのズームアニメーション中はCanvas全体を同じ座標変換で追従させる。
         map.on("moveend zoomend resize", this._reset, this);
         map.on("zoomanim", this._animateZoom, this);
         this._reset();
@@ -62,6 +62,7 @@ const StationCanvasLayer = L.Layer.extend({
     onRemove(map) {
         map.off("moveend zoomend resize", this._reset, this);
         map.off("zoomanim", this._animateZoom, this);
+
         if (this._stationMoveEndHandler) {
             map.off("moveend", this._stationMoveEndHandler, this);
             this._stationMoveEndHandler = null;
@@ -80,14 +81,15 @@ const StationCanvasLayer = L.Layer.extend({
         this._year = Number(year);
         this._operatorFilter = new Set(operators || []);
         this._enabled = Boolean(enabled);
-    
+
         if (this._canvas) {
             this._canvas.style.display = this._enabled ? "block" : "none";
-    
+
             if (!this._stationMoveEndHandler) {
                 this._canvas.style.visibility = this._enabled ? "visible" : "hidden";
             }
         }
+
         this._reset();
     },
 
@@ -101,6 +103,7 @@ const StationCanvasLayer = L.Layer.extend({
         const min = map.containerPointToLayerPoint(
             mapSize.multiplyBy(-this._padding)
         ).round();
+
         const max = min.add(
             mapSize.multiplyBy(1 + this._padding * 2)
         ).round();
@@ -149,9 +152,11 @@ const StationCanvasLayer = L.Layer.extend({
         const viewBounds = map.getBounds().pad(this._padding + 0.03);
         const year = this._year;
         const operators = this._data.operators;
+
         const operatorTypes = operators.map(operator =>
             getStationOperatorType(operator, year)
         );
+
         const stations = this._data.stations;
         const clustered = zoom <= 7;
         const cellSize = zoom <= 5 ? 8 : zoom === 6 ? 5 : 3;
@@ -163,15 +168,19 @@ const StationCanvasLayer = L.Layer.extend({
 
         for (const station of stations) {
             const [lng, lat, startYear, endYear, name, operatorIndex] = station;
+
             if (year < startYear || (endYear !== null && year > endYear)) continue;
 
             const operatorType = operatorTypes[operatorIndex] || "other";
-            if (!this._operatorFilter.has(operatorType)) continue;
+            const filterKey = getOperatorFilterKey(operatorType);
+
+            if (!this._operatorFilter.has(filterKey)) continue;
             if (!viewBounds.contains([lat, lng])) continue;
 
             const point = map.latLngToLayerPoint([lat, lng]).subtract(origin);
             const x = point.x;
             const y = point.y;
+
             if (x < -8 || y < -8 || x > canvasSize.x + 8 || y > canvasSize.y + 8) continue;
 
             const color = APP_CONFIG.colors[operatorType] || APP_CONFIG.colors.other;
@@ -180,11 +189,14 @@ const StationCanvasLayer = L.Layer.extend({
                 const cellX = Math.floor(x / cellSize);
                 const cellY = Math.floor(y / cellSize);
                 const key = `${cellX}:${cellY}:${operatorType}`;
+
                 let bucket = buckets.get(key);
+
                 if (!bucket) {
                     bucket = { x: 0, y: 0, count: 0, color };
                     buckets.set(key, bucket);
                 }
+
                 bucket.x += x;
                 bucket.y += y;
                 bucket.count += 1;
@@ -192,6 +204,7 @@ const StationCanvasLayer = L.Layer.extend({
             }
 
             const pointKey = `${Math.round(x)}:${Math.round(y)}`;
+
             if (drawnPoints.has(pointKey)) continue;
             drawnPoints.add(pointKey);
 
@@ -207,6 +220,7 @@ const StationCanvasLayer = L.Layer.extend({
                 const cellX = Math.floor(x / 66);
                 const cellY = Math.floor(y / 19);
                 const labelKey = `${cellX}:${cellY}`;
+
                 if (!labelCells.has(labelKey)) {
                     labelCells.add(labelKey);
                     context.font = "11px 'Yu Gothic', 'Meiryo', sans-serif";
@@ -239,11 +253,16 @@ const StationCanvasLayer = L.Layer.extend({
             }
         }
 
-        // 駅一覧から選択された駅だけを、既存Canvas上に重ねて強調する。
         const selected = this._selectedStation;
+
         if (selected && Number.isFinite(Number(selected.lat)) && Number.isFinite(Number(selected.lng))) {
-            const point = map.latLngToLayerPoint([Number(selected.lat), Number(selected.lng)]).subtract(origin);
-            if (point.x >= -14 && point.y >= -14 && point.x <= canvasSize.x + 14 && point.y <= canvasSize.y + 14) {
+            const point = map.latLngToLayerPoint([
+                Number(selected.lat),
+                Number(selected.lng)
+            ]).subtract(origin);
+
+            if (point.x >= -14 && point.y >= -14 &&
+                point.x <= canvasSize.x + 14 && point.y <= canvasSize.y + 14) {
                 context.beginPath();
                 context.arc(point.x, point.y, 8, 0, Math.PI * 2);
                 context.lineWidth = 2.5;
@@ -272,17 +291,19 @@ export function createStationLayer(map, stationData) {
         setDisplay(year, operators, enabled = true) {
             layer.setDisplay(year, operators, enabled);
         },
+
         focusStation(station) {
-            if (!station || !Number.isFinite(Number(station.lat)) || !Number.isFinite(Number(station.lng))) return;
+            if (!station || !Number.isFinite(Number(station.lat)) ||
+                !Number.isFinite(Number(station.lng))) return;
 
             const map = layer._map;
             if (!map) return;
 
-            // 連続して別の駅を選んだ場合、前の移動完了処理を解除してから移動を切り替える。
             if (layer._stationMoveEndHandler) {
                 map.off("moveend", layer._stationMoveEndHandler, layer);
                 layer._stationMoveEndHandler = null;
             }
+
             map.stop();
 
             layer._selectedStation = {
@@ -291,52 +312,63 @@ export function createStationLayer(map, stationData) {
                 lng: Number(station.lng)
             };
 
-            const target = L.latLng(layer._selectedStation.lat, layer._selectedStation.lng);
+            const target = L.latLng(
+                layer._selectedStation.lat,
+                layer._selectedStation.lng
+            );
+
             const targetZoom = Math.min(map.getMaxZoom(), Math.max(map.getZoom(), 15));
             const alreadyAtTarget = map.getZoom() === targetZoom &&
                 map.getCenter().distanceTo(target) < 0.5;
 
-            // 同じ駅・同じ縮尺なら移動せず、選択リングだけ更新する。
             if (alreadyAtTarget) {
                 if (layer._canvas) {
                     layer._canvas.style.visibility = layer._enabled ? "visible" : "hidden";
                 }
+
                 layer._reset();
                 return;
             }
 
-            // 駅選択で地図を移動している間だけ、ずれて見える駅描画を一時的に隠す。
-            // 通常のホイールズーム・ドラッグでは駅表示を隠さない。
             if (layer._canvas) layer._canvas.style.visibility = "hidden";
 
             const finishStationMove = () => {
                 if (layer._stationMoveEndHandler !== finishStationMove) return;
+
                 layer._stationMoveEndHandler = null;
+
                 if (layer._canvas) {
                     layer._canvas.style.visibility = layer._enabled ? "visible" : "hidden";
                 }
+
                 layer._reset();
             };
 
             layer._stationMoveEndHandler = finishStationMove;
             map.once("moveend", finishStationMove, layer);
+
             map.flyTo(
                 target,
                 targetZoom,
                 { animate: true, duration: 0.8, easeLinearity: 0.25 }
             );
         },
+
         clearFocusedStation() {
             const map = layer._map;
+
             if (map && layer._stationMoveEndHandler) {
                 map.off("moveend", layer._stationMoveEndHandler, layer);
                 layer._stationMoveEndHandler = null;
                 map.stop();
             }
+
             layer._selectedStation = null;
+
             if (layer._canvas) {
                 layer._canvas.style.visibility = layer._enabled ? "visible" : "hidden";
             }
+
             layer._reset();
         }
     };
