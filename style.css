@@ -601,7 +601,18 @@ input:focus-visible {
     }
 
     .timeline-container {
-        padding: 8px 12px;
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: auto;
+        height: var(--timeline-height);
+        min-height: var(--timeline-height);
+        z-index: 620;
+        border-top: 1px solid var(--color-border);
+        border-left: 0;
+        background: var(--color-panel);
+        box-shadow: 0 -2px 8px rgba(28, 52, 84, 0.08);
     }
 
     .timeline-heading {
@@ -835,8 +846,7 @@ input:focus-visible {
         display: none;
     }
 
-    body.settings-open .sidebar,
-    body.settings-open .timeline-container {
+    body.settings-open .sidebar {
         transform: translateX(0);
         visibility: visible;
         pointer-events: auto;
