@@ -27,6 +27,7 @@ let allRailways = [];
 let visibleRailways = [];
 let currentYear = APP_CONFIG.timeline.initialYear;
 let selectedRailwayKey = null;
+let selectedRailwayId = null;
 let stationLayer = null;
 let stationIndex = null;
 
@@ -66,7 +67,17 @@ function refreshMap() {
                 getStationsForRailway(stationIndex, selectedRailway, currentYear, visibleRailways),
                 station => focusStationAndCloseSettings(station)
             );
-            focusRailway(selectedRailway, visibleRailways, currentYear);
+
+            // 選択中の地物が現在の年代にも存在する場合だけ紫色にする。
+            const selectedSegment = visibleRailways.find(
+                railway => railway.id === selectedRailwayId
+            );
+
+            if (selectedSegment) {
+                focusRailway(selectedSegment, visibleRailways, currentYear);
+            } else {
+                clearRailwayFocus();
+            }
         } else {
             clearRailwaySelection();
         }
@@ -88,6 +99,8 @@ function handleSearch() {
 
 function selectRailway(railway) {
     selectedRailwayKey = getRailwayKey(railway);
+    selectedRailwayId = railway.id;
+
     updateSettingsTabLabels();
 
     showRouteDetail(
@@ -104,12 +117,18 @@ function clearRailwaySelection() {
     clearRailwayFocus();
     stationLayer?.clearFocusedStation();
     clearRouteDetail();
+
     selectedRailwayKey = null;
+    selectedRailwayId = null;
+
     updateSettingsTabLabels();
 }
 
 function toggleRailwaySelection(railway) {
-    if (selectedRailwayKey === getRailwayKey(railway)) {
+    if (
+        selectedRailwayKey === getRailwayKey(railway) &&
+        selectedRailwayId === railway.id
+    ) {
         clearRailwaySelection();
         return;
     }
@@ -181,6 +200,7 @@ function updateSettingsTabLabels() {
 
 async function startApp() {
     const map = initMap();
+
     setupFilters();
     setupSearch();
     setupMapControls();
