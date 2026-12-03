@@ -21,6 +21,7 @@ import {
     renderSearchResults,
     clearRouteDetail
 } from "./ui.js";
+import { closeSettingsPanel } from "./mobileSettings.js";
 
 let allRailways = [];
 let visibleRailways = [];
