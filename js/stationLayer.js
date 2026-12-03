@@ -80,9 +80,13 @@ const StationCanvasLayer = L.Layer.extend({
         this._year = Number(year);
         this._operatorFilter = new Set(operators || []);
         this._enabled = Boolean(enabled);
-
+    
         if (this._canvas) {
             this._canvas.style.display = this._enabled ? "block" : "none";
+    
+            if (!this._stationMoveEndHandler) {
+                this._canvas.style.visibility = this._enabled ? "visible" : "hidden";
+            }
         }
         this._reset();
     },
