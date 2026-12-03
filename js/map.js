@@ -1,4 +1,3 @@
-// js/map.js
 import { getRailwayDisplayName } from "./history.js";
 import { APP_CONFIG } from "./config.js";
 
@@ -361,10 +360,14 @@ export function focusRailway(
 
     clearRailwayFocus();
 
-    // 紫色表示はクリックされた地物だけに限定する。
-    const matchingRailways = railway.id
-        ? railways.filter(route => route.id === railway.id)
-        : [railway];
+    const matchingRailways = railway.routeGroupKey
+        ? railways.filter(route =>
+            route.source === railway.source &&
+            route.routeGroupKey === railway.routeGroupKey
+        )
+        : railway.id
+            ? railways.filter(route => route.id === railway.id)
+            : [railway];
 
     const lines = matchingRailways.flatMap(route =>
         toLeafletLines(route.geometry)
