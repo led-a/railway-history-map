@@ -1,1 +1,40 @@
+const openButton = document.querySelector("#openSettingsButton");
+const closeButton = document.querySelector("#closeSettingsButton");
+const backdrop = document.querySelector("#settingsBackdrop");
 
+function setSettingsOpen(open, restoreFocus = true) {
+    document.body.classList.toggle("settings-open", open);
+    openButton.setAttribute("aria-expanded", String(open));
+
+    if (!restoreFocus) return;
+
+    if (open) {
+        closeButton.focus({ preventScroll: true });
+    } else {
+        openButton.focus({ preventScroll: true });
+    }
+}
+
+openButton.addEventListener("click", () => {
+    setSettingsOpen(true);
+});
+
+closeButton.addEventListener("click", () => {
+    setSettingsOpen(false);
+});
+
+backdrop.addEventListener("click", () => {
+    setSettingsOpen(false);
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && document.body.classList.contains("settings-open")) {
+        setSettingsOpen(false);
+    }
+});
+
+window.matchMedia("(max-width: 700px)").addEventListener("change", event => {
+    if (!event.matches && document.body.classList.contains("settings-open")) {
+        setSettingsOpen(false, false);
+    }
+});
