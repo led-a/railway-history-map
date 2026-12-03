@@ -1,5 +1,37 @@
 import { getOperatorDisplayNameAtYear, getRailwayDisplayName } from "./history.js";
 
+function formatN05RoutePeriods(railway) {
+    const history = railway.routeHistory;
+
+    if (!history || !Array.isArray(history.periods) || history.periods.length === 0) {
+        return "不明";
+    }
+
+    return history.periods.map((period, index) => {
+        let startLabel;
+
+        if (index === 0) {
+            if (Number.isInteger(history.openingYear)) {
+                startLabel = `${history.openingYear}年`;
+            } else if (period.start === 1950) {
+                startLabel = "1950年以前（正確な年不明）";
+            } else {
+                startLabel = "開始年不明";
+            }
+        } else {
+            startLabel = `${period.start}年`;
+        }
+
+        const endLabel = period.end === Infinity
+            ? "現在"
+            : period.end === null
+                ? "終了年不明"
+                : `${period.end}年`;
+
+        return `${startLabel}〜${endLabel}`;
+    }).join("、");
+}
+
 function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
