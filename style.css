@@ -801,6 +801,7 @@ input:focus-visible {
     .mobile-settings-tab span {
         color: var(--color-muted);
         font-size: 17px;
+        writing-mode: horizontal-tb;
     }
 
     .mobile-settings-tab:hover {
