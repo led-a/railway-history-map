@@ -142,11 +142,16 @@ export function adaptN05(geojson) {
             const lineName = String(properties.N05_002 || "名称不明");
             const normalizedName = normalizeRouteName(lineName);
             const normalizedOperator = normalizeOperatorName(originalOperator);
-
+            const routeNameIdentity = normalizeText(lineName)
+                .replace(/[\s　・]/g, "");
+            
+            const operatorIdentity = formerJnr
+                ? "jr-family"
+                : normalizedOperator;
+            
             const routeGroupKey = properties.N05_006
-                ? `n05-relation-${properties.N05_006}`
-                : `n05-name-${normalizedName}-operator-${normalizedOperator}`;
-
+                ? `n05-relation-${properties.N05_006}-name-${routeNameIdentity}-operator-${operatorIdentity}`
+                : `n05-name-${routeNameIdentity}-operator-${operatorIdentity}`;
             return {
                 id: `n05-${index}`,
                 routeGroupKey,
