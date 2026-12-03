@@ -159,6 +159,7 @@ export function renderRailways(railways, year = APP_CONFIG.timeline.initialYear)
             group = { railway, railways: [] };
             groups.set(groupKey, group);
         }
+
         group.railways.push(railway);
     }
 
@@ -172,19 +173,24 @@ export function renderRailways(railways, year = APP_CONFIG.timeline.initialYear)
             const lines = group.railways.flatMap(route =>
                 toLeafletLines(route.geometry)
             );
+
             if (lines.length === 0) continue;
 
             const railway = group.railway;
+
             layer = L.polyline(lines, {
                 renderer: canvasRenderer,
                 ...getRailwayStyle(railway),
                 smoothFactor: 2.5
             });
+
             layer.railwayData = railway;
 
             const groupRailways = group.railways;
+
             layer.on("click", event => {
                 const selectedRailway = findNearestRailway(groupRailways, event.latlng);
+
                 if (selectedRailway) {
                     window.dispatchEvent(new CustomEvent("railway-selected", {
                         detail: selectedRailway
@@ -196,6 +202,7 @@ export function renderRailways(railways, year = APP_CONFIG.timeline.initialYear)
         }
 
         const displayName = escapeHtml(getRailwayDisplayName(group.railway, year));
+
         if (layer.getTooltip()) {
             layer.setTooltipContent(displayName);
         } else {
@@ -206,11 +213,16 @@ export function renderRailways(railways, year = APP_CONFIG.timeline.initialYear)
         }
 
         wantedLayers.add(layer);
-        if (!railwayLayer.hasLayer(layer)) railwayLayer.addLayer(layer);
+
+        if (!railwayLayer.hasLayer(layer)) {
+            railwayLayer.addLayer(layer);
+        }
     }
 
     for (const layer of railwayLayer.getLayers()) {
-        if (!wantedLayers.has(layer)) railwayLayer.removeLayer(layer);
+        if (!wantedLayers.has(layer)) {
+            railwayLayer.removeLayer(layer);
+        }
     }
 }
 
@@ -219,6 +231,7 @@ export function fitMapToRailways(railways = []) {
 
     if (railwayLayer.getLayers().length > 0) {
         const bounds = railwayLayer.getBounds();
+
         if (bounds.isValid()) {
             map.fitBounds(bounds, { padding: [25, 25] });
         }
@@ -232,32 +245,34 @@ export function focusRailway(railway, railways = [railway], year = APP_CONFIG.ti
 
     clearRailwayFocus();
 
-    const matchingRailways = railways.filter(route => {
-        if (railway.routeGroupKey && route.routeGroupKey) {
-            return route.routeGroupKey === railway.routeGroupKey;
-        }
-        return route.source === railway.source &&
-            route.name === railway.name &&
-            route.operator === railway.operator;
-    });
+    // 紫色表示は選択した地物IDだけに限定する。
+    // routeGroupKeyによる系統・営業期間のまとまりは変更しない。
+    const matchingRailways = railway.id
+        ? railways.filter(route => route.id === railway.id)
+        : [railway];
 
     const lines = matchingRailways.flatMap(route =>
         toLeafletLines(route.geometry)
     );
+
     if (lines.length === 0) return;
 
-    focusLayer = L.polyline(lines.length === 1 ? lines[0] : lines, {
-        renderer: canvasRenderer,
-        color: "#a855f7",
-        weight: 5,
-        opacity: 1,
-        lineCap: "round",
-        lineJoin: "round",
-        smoothFactor: 1,
-        interactive: false
-    }).addTo(map);
+    focusLayer = L.polyline(
+        lines.length === 1 ? lines[0] : lines,
+        {
+            renderer: canvasRenderer,
+            color: "#a855f7",
+            weight: 5,
+            opacity: 1,
+            lineCap: "round",
+            lineJoin: "round",
+            smoothFactor: 1,
+            interactive: false
+        }
+    ).addTo(map);
 
     const bounds = focusLayer.getBounds();
+
     if (bounds.isValid()) {
         map.fitBounds(bounds, {
             padding: [70, 70],
@@ -269,11 +284,13 @@ export function focusRailway(railway, railways = [railway], year = APP_CONFIG.ti
         direction: "top",
         permanent: false
     });
+
     focusLayer.openTooltip();
 }
 
 export function clearRailwayFocus() {
     if (!map || !focusLayer) return;
+
     map.removeLayer(focusLayer);
     focusLayer = null;
 }
