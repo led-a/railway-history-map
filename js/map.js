@@ -1,3 +1,4 @@
+// js/map.js
 import { getRailwayDisplayName } from "./history.js";
 import { APP_CONFIG } from "./config.js";
 
@@ -51,6 +52,101 @@ function toLeafletLines(geometry) {
     return getCoordinateLines(geometry).map(line =>
         line.map(([lng, lat]) => [lat, lng])
     );
+}
+
+function getEndpointDistance(a, b) {
+    return L.latLng(a[0], a[1]).distanceTo(L.latLng(b[0], b[1]));
+}
+
+// 同じ関係IDを持つ線路の端点が少しずれている場合、近い端点同士を接続する。
+// 上市付近の約150mのデータ上の隙間を補正する。
+function mergeNearbyLines(lines, maxGapMeters = 200) {
+    const pending = [];
+    const isolated = [];
+
+    for (const line of lines) {
+        if (line.length >= 2) {
+            pending.push(line.slice());
+        } else {
+            isolated.push(line);
+        }
+    }
+
+    const merged = [];
+
+    while (pending.length > 0) {
+        let current = pending.shift();
+
+        while (true) {
+            let bestMatch = null;
+
+            for (let i = 0; i < pending.length; i++) {
+                const candidate = pending[i];
+                const reversed = [...candidate].reverse();
+
+                const options = [
+                    {
+                        distance: getEndpointDistance(
+                            current[current.length - 1],
+                            candidate[0]
+                        ),
+                        points: candidate,
+                        prepend: false
+                    },
+                    {
+                        distance: getEndpointDistance(
+                            current[current.length - 1],
+                            candidate[candidate.length - 1]
+                        ),
+                        points: reversed,
+                        prepend: false
+                    },
+                    {
+                        distance: getEndpointDistance(
+                            candidate[candidate.length - 1],
+                            current[0]
+                        ),
+                        points: candidate,
+                        prepend: true
+                    },
+                    {
+                        distance: getEndpointDistance(
+                            candidate[0],
+                            current[0]
+                        ),
+                        points: reversed,
+                        prepend: true
+                    }
+                ];
+
+                for (const option of options) {
+                    if (
+                        option.distance <= maxGapMeters &&
+                        (!bestMatch || option.distance < bestMatch.distance)
+                    ) {
+                        bestMatch = {
+                            ...option,
+                            index: i
+                        };
+                    }
+                }
+            }
+
+            if (!bestMatch) break;
+
+            if (bestMatch.prepend) {
+                current = [...bestMatch.points, ...current];
+            } else {
+                current = [...current, ...bestMatch.points];
+            }
+
+            pending.splice(bestMatch.index, 1);
+        }
+
+        merged.push(current);
+    }
+
+    return [...merged, ...isolated];
 }
 
 function findNearestRailway(railways, latlng) {
@@ -146,15 +242,24 @@ export function renderRailways(railways, year = APP_CONFIG.timeline.initialYear)
     const groups = new Map();
 
     for (const railway of railways) {
-        const groupKey = JSON.stringify([
-            railway.source,
-            railway.operatorType,
-            railway.operator,
-            railway.name,
-            railway.status
-        ]);
+        // N05_002の路線名だけでまとめると、
+        // 「本線」という同名の別路線まで合体してしまう。
+        // N05_006由来のrouteGroupKeyを優先して区別する。
+        const groupKey = railway.routeGroupKey
+            ? JSON.stringify([
+                railway.source,
+                railway.routeGroupKey
+            ])
+            : JSON.stringify([
+                railway.source,
+                railway.operatorType,
+                railway.operator,
+                railway.name,
+                railway.status
+            ]);
 
         let group = groups.get(groupKey);
+
         if (!group) {
             group = { railway, railways: [] };
             groups.set(groupKey, group);
@@ -170,13 +275,15 @@ export function renderRailways(railways, year = APP_CONFIG.timeline.initialYear)
         let layer = layerCache.get(cacheKey);
 
         if (!layer) {
-            const lines = group.railways.flatMap(route =>
+            const rawLines = group.railways.flatMap(route =>
                 toLeafletLines(route.geometry)
             );
 
+            const lines = mergeNearbyLines(rawLines);
+
             if (lines.length === 0) continue;
 
-            const railway = group.railway;
+            const railway = group.railways[0];
 
             layer = L.polyline(lines, {
                 renderer: canvasRenderer,
@@ -189,7 +296,10 @@ export function renderRailways(railways, year = APP_CONFIG.timeline.initialYear)
             const groupRailways = group.railways;
 
             layer.on("click", event => {
-                const selectedRailway = findNearestRailway(groupRailways, event.latlng);
+                const selectedRailway = findNearestRailway(
+                    groupRailways,
+                    event.latlng
+                );
 
                 if (selectedRailway) {
                     window.dispatchEvent(new CustomEvent("railway-selected", {
@@ -201,7 +311,9 @@ export function renderRailways(railways, year = APP_CONFIG.timeline.initialYear)
             layerCache.set(cacheKey, layer);
         }
 
-        const displayName = escapeHtml(getRailwayDisplayName(group.railway, year));
+        const displayName = escapeHtml(
+            getRailwayDisplayName(group.railway, year)
+        );
 
         if (layer.getTooltip()) {
             layer.setTooltipContent(displayName);
@@ -240,13 +352,16 @@ export function fitMapToRailways(railways = []) {
     }
 }
 
-export function focusRailway(railway, railways = [railway], year = APP_CONFIG.timeline.initialYear) {
+export function focusRailway(
+    railway,
+    railways = [railway],
+    year = APP_CONFIG.timeline.initialYear
+) {
     if (!map || !railway) return;
 
     clearRailwayFocus();
 
-    // 紫色表示は選択した地物IDだけに限定する。
-    // routeGroupKeyによる系統・営業期間のまとまりは変更しない。
+    // 紫色表示はクリックされた地物だけに限定する。
     const matchingRailways = railway.id
         ? railways.filter(route => route.id === railway.id)
         : [railway];
@@ -280,10 +395,13 @@ export function focusRailway(railway, railways = [railway], year = APP_CONFIG.ti
         });
     }
 
-    focusLayer.bindTooltip(escapeHtml(getRailwayDisplayName(railway, year)), {
-        direction: "top",
-        permanent: false
-    });
+    focusLayer.bindTooltip(
+        escapeHtml(getRailwayDisplayName(railway, year)),
+        {
+            direction: "top",
+            permanent: false
+        }
+    );
 
     focusLayer.openTooltip();
 }
