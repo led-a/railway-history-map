@@ -58,6 +58,7 @@ function refreshMap() {
         const selectedRailway = visibleRailways.find(
             railway => getRailwayKey(railway) === selectedRailwayKey
         );
+
         if (selectedRailway) {
             showRouteDetail(
                 selectedRailway,
@@ -79,6 +80,7 @@ function handleSearch() {
     if (!input) return;
 
     const results = searchRailways(visibleRailways, input.value, 30, currentYear);
+
     renderSearchResults(results, railway => {
         toggleRailwaySelection(railway);
     }, currentYear);
@@ -87,12 +89,14 @@ function handleSearch() {
 function selectRailway(railway) {
     selectedRailwayKey = getRailwayKey(railway);
     updateSettingsTabLabels();
+
     showRouteDetail(
         railway,
         currentYear,
         getStationsForRailway(stationIndex, railway, currentYear, visibleRailways),
         station => focusStationAndCloseSettings(station)
     );
+
     focusRailway(railway, visibleRailways, currentYear);
 }
 
@@ -143,34 +147,18 @@ function setupMapControls() {
     });
 }
 
-async function startApp() {
-    const map = initMap();
-    setupFilters();
-    setupSearch();
-    setupMapControls();
+function updateOperatorFilterLabel(year) {
+    const label = document.querySelector("#operatorFamilyLabel");
+    const color = document.querySelector("#operatorFamilyColor");
+    const isJnrEra = Number(year) < 1987;
 
-    initTimeline(year => {
-        currentYear = year;
-        refreshMap();
-    });
+    if (label) {
+        label.textContent = isJnrEra ? "日本国有鉄道" : "JR";
+    }
 
-    try {
-        const result = await loadRailwayData();
-        allRailways = result.routes;
-        stationLayer = createStationLayer(map, result.stationData);
-        stationIndex = createStationIndex(result.stationData);
-
-        updateTimelineStatus(hasHistoricalData(allRailways));
-        updateDataStatus(
-            `N05-25：${result.n05Count.toLocaleString("ja-JP")}区間 / N02補完：${result.n02FallbackCount.toLocaleString("ja-JP")}区間 / 駅：${result.stationData.stations.length.toLocaleString("ja-JP")}件 / 歴史路線：${result.historicalCount.toLocaleString("ja-JP")}区間 / 工事線：${result.unfinishedCount.toLocaleString("ja-JP")}区間`
-        );
-
-        refreshMap();
-        fitMapToRailways(visibleRailways.filter(route => route.operatorType === "jr"));
-    } catch (error) {
-        console.error(error);
-        updateDataStatus(error.message);
-        document.querySelector("#routeCount").textContent = "路線データを読み込めませんでした。";
+    if (color) {
+        color.classList.toggle("color-jnr", isJnrEra);
+        color.classList.toggle("color-jr", !isJnrEra);
     }
 }
 
@@ -189,6 +177,40 @@ function updateSettingsTabLabels() {
 
     openButton.setAttribute("aria-label", hasSelection ? "設定・路線情報を開く" : "設定を開く");
     closeButton.setAttribute("aria-label", hasSelection ? "設定・路線情報を閉じる" : "設定を閉じる");
+}
+
+async function startApp() {
+    const map = initMap();
+    setupFilters();
+    setupSearch();
+    setupMapControls();
+
+    initTimeline(year => {
+        currentYear = year;
+        updateOperatorFilterLabel(year);
+        refreshMap();
+    });
+
+    try {
+        const result = await loadRailwayData();
+
+        allRailways = result.routes;
+        stationLayer = createStationLayer(map, result.stationData);
+        stationIndex = createStationIndex(result.stationData);
+
+        updateTimelineStatus(hasHistoricalData(allRailways));
+
+        updateDataStatus(
+            `N05-25：${result.n05Count.toLocaleString("ja-JP")}区間 / N02補完：${result.n02FallbackCount.toLocaleString("ja-JP")}区間 / 駅：${result.stationData.stations.length.toLocaleString("ja-JP")}件 / 歴史路線：${result.historicalCount.toLocaleString("ja-JP")}区間 / 工事線：${result.unfinishedCount.toLocaleString("ja-JP")}区間`
+        );
+
+        refreshMap();
+        fitMapToRailways(visibleRailways.filter(route => route.operatorType === "jr"));
+    } catch (error) {
+        console.error(error);
+        updateDataStatus(error.message);
+        document.querySelector("#routeCount").textContent = "路線データを読み込めませんでした。";
+    }
 }
 
 startApp();
