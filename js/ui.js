@@ -69,13 +69,13 @@ export function showRouteDetail(railway, year, stations = [], onStationSelect = 
     const operatorName = getOperatorDisplayNameAtYear(railway, year);
     const routeDisplayName = getRailwayDisplayName(railway, year);
     const n05Period = railway.source === "n05"
-        ? `<p><span class="detail-label">営業期間：</span>${railway.periodStart == null ? "不明" : `${railway.periodStart}年`}～${railway.periodEnd == null ? "現在" : `${railway.periodEnd}年`}</p>`
+        ? `<p><span class="detail-label">営業期間：</span>${escapeHtml(formatN05RoutePeriods(railway))}</p>`
         : "";
-    const opened = railway.opened
+    const opened = railway.source !== "n05" && railway.opened
         ? `<p><span class="detail-label">開業：</span>${escapeHtml(railway.opened)}年</p>`
         : "";
-    const closed = railway.closed
-        ? `<p><span class="detail-label">廃止：</span>${escapeHtml(railway.closed)}</p>`
+    const closed = railway.source !== "n05" && railway.closed
+        ? `<p><span class="detail-label">廃止：</span>${escapeHtml(railway.closed)}年</p>`
         : "";
     const sectionCount = railway.sectionCount > 1
         ? `<p><span class="detail-label">該当区間：</span>${railway.sectionCount.toLocaleString("ja-JP")}区間</p>`
