@@ -126,6 +126,7 @@ input:focus-visible {
     display: flex;
     flex: 1;
     min-height: 0;
+    padding-bottom: calc(var(--timeline-height) + env(safe-area-inset-bottom, 0px));
     overflow: hidden;
 }
 
@@ -449,13 +450,17 @@ input:focus-visible {
 }
 
 .timeline-container {
-    min-height: var(--timeline-height);
-    flex-shrink: 0;
-    padding: 10px 22px 9px;
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    min-height: calc(var(--timeline-height) + env(safe-area-inset-bottom, 0px));
+    padding: 10px 22px calc(9px + env(safe-area-inset-bottom, 0px));
     background: var(--color-panel);
     border-top: 1px solid var(--color-border);
-    box-shadow: 0 -2px 8px rgba(28, 52, 84, 0.025);
-    z-index: 500;
+    box-shadow: 0 -2px 8px rgba(28, 52, 84, 0.08);
+    z-index: 10000;
 }
 
 .timeline-heading {
@@ -600,21 +605,6 @@ input:focus-visible {
         font-size: 9px;
     }
 
-    .timeline-container {
-        position: fixed;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        width: auto;
-        height: var(--timeline-height);
-        min-height: var(--timeline-height);
-        z-index: 620;
-        border-top: 1px solid var(--color-border);
-        border-left: 0;
-        background: var(--color-panel);
-        box-shadow: 0 -2px 8px rgba(28, 52, 84, 0.08);
-    }
-
     .timeline-heading {
         gap: 10px;
     }
@@ -728,7 +718,7 @@ input:focus-visible {
         position: fixed;
         top: var(--header-height);
         right: 0;
-        bottom: var(--timeline-height);
+        bottom: calc(var(--timeline-height) + env(safe-area-inset-bottom, 0px));
         width: var(--settings-panel-width);
         max-height: none;
         flex: none;
@@ -767,7 +757,7 @@ input:focus-visible {
         position: fixed;
         top: var(--header-height);
         right: 0;
-        bottom: 0;
+        bottom: calc(var(--timeline-height) + env(safe-area-inset-bottom, 0px));
         left: 0;
         display: block;
         width: 100%;
