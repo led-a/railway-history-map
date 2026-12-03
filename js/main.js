@@ -27,7 +27,6 @@ let allRailways = [];
 let visibleRailways = [];
 let currentYear = APP_CONFIG.timeline.initialYear;
 let selectedRailwayKey = null;
-let selectedRailwayId = null;
 let stationLayer = null;
 let stationIndex = null;
 
@@ -74,7 +73,7 @@ function refreshMap() {
             );
 
             if (selectedSegment) {
-                focusRailway(selectedSegment, visibleRailways, currentYear);
+                focusRailway(selectedRailway, visibleRailways, currentYear);
             } else {
                 clearRailwayFocus();
             }
@@ -99,7 +98,6 @@ function handleSearch() {
 
 function selectRailway(railway) {
     selectedRailwayKey = getRailwayKey(railway);
-    selectedRailwayId = railway.id;
 
     updateSettingsTabLabels();
 
@@ -119,16 +117,12 @@ function clearRailwaySelection() {
     clearRouteDetail();
 
     selectedRailwayKey = null;
-    selectedRailwayId = null;
 
     updateSettingsTabLabels();
 }
 
 function toggleRailwaySelection(railway) {
-    if (
-        selectedRailwayKey === getRailwayKey(railway) &&
-        selectedRailwayId === railway.id
-    ) {
+    if (selectedRailwayKey === getRailwayKey(railway)) {
         clearRailwaySelection();
         return;
     }
