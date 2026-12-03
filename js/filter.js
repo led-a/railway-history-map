@@ -1,4 +1,9 @@
-import { existsAtYear, getOperatorAtYear, getOperatorNameAtYear } from "./history.js";
+import {
+    existsAtYear,
+    getOperatorAtYear,
+    getOperatorNameAtYear,
+    getOperatorFilterKey
+} from "./history.js";
 
 export function getFilterSettings() {
     const operators = Array.from(
@@ -22,7 +27,7 @@ export function filterRailways(railways, settings, year) {
             if (!existsAtYear(railway, year)) return false;
 
             const operatorType = getOperatorAtYear(railway, year);
-            return settings.operators.includes(operatorType);
+            return settings.operators.includes(getOperatorFilterKey(operatorType));
         })
         .map(railway => ({
             ...railway,
