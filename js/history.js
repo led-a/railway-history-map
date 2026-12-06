@@ -1,7 +1,18 @@
 function toYear(value) {
-    if (value === null || value === undefined || value === "") return null;
-    if (typeof value === "number") return value;
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+        return null;
+    }
+
+    if (typeof value === "number") {
+        return value;
+    }
+
     const match = String(value).match(/\d{4}/);
+
     return match ? Number(match[0]) : null;
 }
 
@@ -12,20 +23,32 @@ export function getOperatorFilterKey(operatorType) {
 }
 
 function getN05OperatorPeriod(railway, year) {
-    if (!Array.isArray(railway.operatorPeriods)) return null;
+    if (!Array.isArray(railway.operatorPeriods)) {
+        return null;
+    }
 
     return railway.operatorPeriods.find(period =>
         year >= period.start &&
-        (period.end === null || period.end === Infinity || year <= period.end)
+        (
+            period.end === null ||
+            period.end === Infinity ||
+            year <= period.end
+        )
     ) || null;
 }
 
 export function getOperatorAtYear(railway, year) {
     if (railway.source === "n05") {
-        const period = getN05OperatorPeriod(railway, year);
+        const period = getN05OperatorPeriod(
+            railway,
+            year
+        );
+
         if (period) return period.operatorType;
 
-        if (Array.isArray(railway.operatorPeriods)) return null;
+        if (Array.isArray(railway.operatorPeriods)) {
+            return null;
+        }
 
         if (railway.formerJnr) {
             return year < 1987 ? "jnr" : "jr";
@@ -39,20 +62,32 @@ export function getOperatorAtYear(railway, year) {
     const period = railway.history.find(item => {
         const start = toYear(item.start);
         const end = toYear(item.end);
-        return (start === null || year >= start) &&
-            (end === null || year <= end);
+
+        return (
+            (start === null || year >= start) &&
+            (end === null || year <= end)
+        );
     });
 
-    return period ? (period.operatorType || "other") : null;
+    return period
+        ? (period.operatorType || "other")
+        : null;
 }
 
 export function getOperatorNameAtYear(railway, year) {
     if (railway.source === "n05") {
-        const period = getN05OperatorPeriod(railway, year);
+        const period = getN05OperatorPeriod(
+            railway,
+            year
+        );
+
         if (period) return period.operatorName;
 
         if (railway.formerJnr) {
-            if (year < 1987) return "日本国有鉄道";
+            if (year < 1987) {
+                return "日本国有鉄道";
+            }
+
             return railway.operator || "JR各社";
         }
     }
@@ -61,24 +96,53 @@ export function getOperatorNameAtYear(railway, year) {
 }
 
 export function existsAtYear(railway, year) {
+    if (railway.source === "pre1950") {
+        const start = toYear(railway.validFrom);
+        const end = toYear(railway.validTo);
+
+        return (
+            start !== null &&
+            end !== null &&
+            year >= start &&
+            year <= end
+        );
+    }
+
     if (railway.source === "n05") {
         const start = toYear(railway.periodStart) ?? 1950;
-        const end = railway.periodEndRaw === 9999 || railway.periodEndRaw === "9999"
-            ? null
-            : toYear(railway.periodEnd ?? railway.periodEndRaw);
 
-        return year >= start && (end === null || year <= end);
+        const end =
+            railway.periodEndRaw === 9999 ||
+            railway.periodEndRaw === "9999"
+                ? null
+                : toYear(
+                    railway.periodEnd ??
+                    railway.periodEndRaw
+                );
+
+        return (
+            year >= start &&
+            (end === null || year <= end)
+        );
     }
 
     if (railway.source === "n02Fallback") {
-        return year >= railway.periodStart && year <= railway.periodEnd;
+        return (
+            year >= railway.periodStart &&
+            year <= railway.periodEnd
+        );
     }
 
     const opened = toYear(railway.opened);
     const closed = toYear(railway.closed);
 
-    if (opened !== null && year < opened) return false;
-    if (closed !== null && year > closed) return false;
+    if (opened !== null && year < opened) {
+        return false;
+    }
+
+    if (closed !== null && year > closed) {
+        return false;
+    }
 
     if (railway.history && railway.history.length > 0) {
         return getOperatorAtYear(railway, year) !== null;
@@ -91,7 +155,11 @@ export function hasHistoricalData(railways) {
     return railways.some(railway =>
         railway.source === "n05" ||
         railway.source === "historical" ||
-        (railway.history && railway.history.length > 0)
+        railway.source === "pre1950" ||
+        (
+            railway.history &&
+            railway.history.length > 0
+        )
     );
 }
 
@@ -109,14 +177,17 @@ const DISPLAY_OPERATOR_NAMES = {
 export function formatOperatorDisplayName(value) {
     return String(value ?? "")
         .split("・")
-        .map(part => part
-            .normalize("NFKC")
-            .replace(/[（(]旧国鉄[）)]/g, "")
-            .replace(/株式会社|有限会社/g, "")
-            .trim()
+        .map(part =>
+            part
+                .normalize("NFKC")
+                .replace(/[（(]旧国鉄[）)]/g, "")
+                .replace(/株式会社|有限会社/g, "")
+                .trim()
         )
         .filter(Boolean)
-        .map(name => DISPLAY_OPERATOR_NAMES[name] || name)
+        .map(name =>
+            DISPLAY_OPERATOR_NAMES[name] || name
+        )
         .join("・");
 }
 
@@ -133,11 +204,22 @@ export function getOperatorDisplayNameAtYear(railway, year) {
 export function getRailwayDisplayName(railway, year) {
     if (!railway) return "名称未登録";
 
-    const routeName = String(railway.name ?? "").trim();
-    const operatorName = getOperatorDisplayNameAtYear(railway, year);
+    const routeName = String(
+        railway.name ?? ""
+    ).trim();
 
-    if (!operatorName || operatorName === "未登録") return routeName || "名称未登録";
-    if (!routeName) return operatorName;
+    const operatorName = getOperatorDisplayNameAtYear(
+        railway,
+        year
+    );
+
+    if (!operatorName || operatorName === "未登録") {
+        return routeName || "名称未登録";
+    }
+
+    if (!routeName) {
+        return operatorName;
+    }
 
     return `${operatorName} ${routeName}`;
 }
