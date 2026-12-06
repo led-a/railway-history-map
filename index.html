@@ -22,6 +22,7 @@
 <button id="fitMapButton" class="header-button">全国表示</button>
 </div>
 </header>
+
 <main class="main-layout">
 <aside class="sidebar" id="settingsPanel" aria-label="設定">
 <section class="panel-section">
@@ -29,24 +30,29 @@
 <input id="searchInput" type="search" placeholder="路線名・事業者名を検索">
 <div id="searchResults" class="search-results"></div>
 </section>
+
 <section class="panel-section">
 <h2>事業主体</h2>
+
 <label class="filter-option">
 <input type="checkbox" data-operator="jr-family" checked>
 <span class="filter-color color-jr" id="operatorFamilyColor"></span>
 <span id="operatorFamilyLabel">JR</span>
 </label>
-<label class="filter-option" hidden>
+
+<label class="filter-option">
 <input type="checkbox" data-operator="ministry">
 <span class="filter-color color-ministry"></span>
-鉄道省
+鉄道省など
 </label>
+
 <label class="filter-option">
 <input type="checkbox" data-operator="other" checked>
 <span class="filter-color color-other"></span>
 その他
 </label>
 </section>
+
 <section class="panel-section">
 <h2>地図表示</h2>
 <label class="filter-option">
@@ -56,6 +62,7 @@
 </label>
 <p class="station-display-note">縮尺に応じて駅マークをまとめ、拡大時のみ駅名を表示します。</p>
 </section>
+
 <section class="panel-section" hidden>
 <h2>路線の状態</h2>
 <label class="filter-option">
@@ -67,12 +74,14 @@
 工事線・未成線
 </label>
 </section>
+
 <section class="panel-section">
 <h2>路線情報</h2>
 <div id="routeDetail" class="route-detail">
 <div id="routeInfo">
 <p class="empty-message">地図上の路線を選択すると、ここに情報が表示されます。</p>
 </div>
+
 <section id="routeStations" class="route-stations" hidden aria-label="駅一覧">
 <div class="route-stations-heading">
 <h4 id="routeStationTitle">駅一覧</h4>
@@ -82,6 +91,7 @@
 </section>
 </div>
 </section>
+
 <section class="panel-section data-information" hidden>
 <h2>データ情報</h2>
 <div id="routeCount">路線データを読み込み中...</div>
@@ -89,37 +99,44 @@
 <p class="data-credit">国土数値情報の鉄道データを使用</p>
 </section>
 </aside>
+
 <section class="map-container">
 <div id="map"></div>
 <div class="map-legend">
 <strong>凡例</strong>
 <span><i class="legend-line color-jr"></i>JR</span>
 <span><i class="legend-line color-jnr"></i>国鉄</span>
-<span hidden><i class="legend-line color-ministry"></i>鉄道省</span>
+<span><i class="legend-line color-ministry"></i>鉄道省など</span>
 <span><i class="legend-line color-other"></i>その他</span>
 <span hidden><i class="legend-line color-unfinished"></i>未成線</span>
 <span><i class="legend-station"></i>駅</span>
 </div>
 </section>
 </main>
+
 <button type="button" id="settingsBackdrop" class="settings-backdrop" aria-label="設定を閉じる" hidden></button>
+
 <button type="button" id="openSettingsButton" class="mobile-settings-tab mobile-settings-open-tab" aria-label="設定を開く" aria-controls="settingsPanel" aria-expanded="false">
 <span aria-hidden="true">‹</span>設定
 </button>
+
 <button type="button" id="closeSettingsButton" class="mobile-settings-tab mobile-settings-close-tab" aria-label="設定を閉じる" hidden>
 <span aria-hidden="true">›</span>設定を閉じる
 </button>
+
 <footer class="timeline-container">
 <div class="timeline-heading">
 <strong>年代設定</strong>
-<span id="yearDisplay">2026年</span>
-<span id="timelineStatus">歴史データ未登録</span>
+<span id="yearDisplay">2025年</span>
+<span id="timelineStatus">歴史データを読み込み中...</span>
 </div>
+
 <div class="timeline-controls">
-<span>1950年</span>
-<input type="range" id="yearInput" min="1950" max="2025" value="2025" step="1">
+<span>1872年</span>
+<input type="range" id="yearInput" min="1872" max="2025" value="2025" step="1">
 <span>2025年</span>
 </div>
+
 <div class="timeline-buttons">
 <button id="previousYearButton">◀ 前の年</button>
 <button id="playTimelineButton">▶ 再生</button>
