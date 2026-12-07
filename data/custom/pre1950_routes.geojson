@@ -1,4 +1,35 @@
 {
   "type": "FeatureCollection",
+  "name": "pre1950_routes",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+    }
+  },
+  "metadata": {
+    "project": "日本全国・1950年以前の鉄道路線網復元プロジェクト (1872-1949)",
+    "targetEditor": "https://github.com/led-a/pre1950-editor",
+    "temporalCoverage": "1872-1949",
+    "spatialCoverage": "日本国内（北海道・本州・四国・九州・沖縄）※旧外地・植民地路線は除外",
+    "status": "initialized_without_unverified_geometries",
+    "note": "規約に基づき、地図画像の目視トレースを伴わない推測座標・現代路線からの流用座標は一切含めていません。source_catalog.json 記載の一次地図資料を pre1950-editor の背景タイル／オーバーレイに読み込んでトレースしたFeatureをここに追加してください。",
+    "requiredPropertiesSchema": {
+      "id": "string (一意のFeature ID)",
+      "routeId": "string (同一路線の歴史的変遷をまとめる共通ID)",
+      "n05RouteGroupKey": "string | null (国土数値情報N05路線グループキー・任意)",
+      "name": "string (当時の路線名)",
+      "operator": "string (当時の運営事業者名)",
+      "operatorType": "ministry | jnr | other",
+      "validFrom": "integer (1872-1949: 当該線路形状の有効開始年)",
+      "validTo": "integer (1872-1949: 当該線路形状の有効終了年)",
+      "opened": "integer | null (開業年)",
+      "closed": "integer | null (廃止年・1949年以降存続時はnull)",
+      "historyNote": "string (線路の移設・改軌・電化・専用線/軌道/森林鉄道区分・年代根拠の補足)",
+      "sourceInfo": "string (参照した地図資料名・図幅名・作成/修正年代)",
+      "sourceUrl": "string (参照資料のURL)",
+      "confidence": "high | medium | low"
+    }
+  },
   "features": []
 }
