@@ -1,34 +1,121 @@
 {
   "type": "FeatureCollection",
   "name": "pre1950_routes",
-  "crs": {
-    "type": "name",
-    "properties": {
-      "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
-    }
-  },
   "metadata": {
-    "project": "日本全国・1950年以前の鉄道路線網復元プロジェクト (1872-1949)",
-    "targetEditor": "https://github.com/led-a/pre1950-editor",
+    "project": "1950年以前の日本鉄道路線網 GeoJSON 生成プロジェクト (led-a/pre1950-editor 準拠)",
+    "stage": "第2段階：歴史資料の再検証およびQGISトレース準備完了（ラスター地図画像トレース待ち）",
     "temporalCoverage": "1872-1949",
-    "spatialCoverage": "日本国内（北海道・本州・四国・九州・沖縄）※旧外地・植民地路線は除外",
-    "status": "initialized_without_unverified_geometries",
-    "note": "規約に基づき、地図画像の目視トレースを伴わない推測座標・現代路線からの流用座標は一切含めていません。source_catalog.json 記載の一次地図資料を pre1950-editor の背景タイル／オーバーレイに読み込んでトレースしたFeatureをここに追加してください。",
-    "requiredPropertiesSchema": {
-      "id": "string (一意のFeature ID)",
-      "routeId": "string (同一路線の歴史的変遷をまとめる共通ID)",
-      "n05RouteGroupKey": "string | null (国土数値情報N05路線グループキー・任意)",
-      "name": "string (当時の路線名)",
-      "operator": "string (当時の運営事業者名)",
-      "operatorType": "ministry | jnr | other",
-      "validFrom": "integer (1872-1949: 当該線路形状の有効開始年)",
-      "validTo": "integer (1872-1949: 当該線路形状の有効終了年)",
-      "opened": "integer | null (開業年)",
-      "closed": "integer | null (廃止年・1949年以降存続時はnull)",
-      "historyNote": "string (線路の移設・改軌・電化・専用線/軌道/森林鉄道区分・年代根拠の補足)",
-      "sourceInfo": "string (参照した地図資料名・図幅名・作成/修正年代)",
-      "sourceUrl": "string (参照資料のURL)",
-      "confidence": "high | medium | low"
+    "crs": "WGS84 (EPSG:4326)",
+    "generatedFeatureCount": 0,
+    "rasterImageAccessAvailable": false,
+    "status": "pending_qgis_raster_georeference_and_vertex_tracing",
+    "policy": "本実行環境では国土地理院旧版地形図・空中写真・今昔マップ等のラスター画像を直接閲覧・ジオリファレンスする機能が存在しないため、根拠のない座標の創作・駅間直線接続・N05/現行路線座標の流用を禁ずる規約に基づき未確認座標を一切生成していない（features: []）。最優先3路線（洞爺湖電気鉄道線・十勝鉄道 美生線・十勝鉄道 太平支線）の再検証済み歴史仕様・時代分割設計・地図画像取得リスト・QGIS用トレース資料は map_sources.json, unresolved_routes.json, research_report.md に収録済みであり、QGIS上で旧版地形図画像をジオリファレンス・トレースした頂点座標を本ファイルの features 配列へ格納する。",
+    "plannedFeatureTemplatesForQgis": [
+      {
+        "routeGroup": "洞爺湖電気鉄道線（旅客線）",
+        "id": "toyako-elec-passenger-1929-1941",
+        "routeId": "route_toyako_elec_main",
+        "name": "洞爺湖電気鉄道線（旅客線）",
+        "operator": "洞爺湖電気鉄道",
+        "operatorType": "other",
+        "validFrom": 1929,
+        "validTo": 1941,
+        "validFromDate": "1929-01-23",
+        "validToDate": "1941-05-29",
+        "opened": 1929,
+        "closed": 1941,
+        "sourceMapYear": 1949,
+        "geometrySource": "historical_map"
+      },
+      {
+        "routeGroup": "洞爺湖電気鉄道線（貨物線）",
+        "id": "toyako-elec-freight-1929-1941",
+        "routeId": "route_toyako_elec_freight",
+        "name": "洞爺湖電気鉄道線（貨物線）",
+        "operator": "洞爺湖電気鉄道",
+        "operatorType": "other",
+        "validFrom": 1929,
+        "validTo": 1941,
+        "validFromDate": "1929-01-23",
+        "validToDate": "1941-05-29",
+        "opened": 1929,
+        "closed": 1941,
+        "sourceMapYear": 1949,
+        "geometrySource": "historical_map"
+      },
+      {
+        "routeGroup": "十勝鉄道 美生線（常盤～上美生 1940年廃止区間）",
+        "id": "tokachi-bisei-tokiwa-kamibisei-1924-1940",
+        "routeId": "route_EB02_11414_bisei",
+        "n05RouteGroupKey": "4::十勝鉄道::美生線",
+        "name": "美生線（常盤～上美生）",
+        "operator": "十勝鉄道",
+        "operatorType": "other",
+        "validFrom": 1924,
+        "validTo": 1940,
+        "validFromDate": "1924-02-08",
+        "validToDate": "1940-05-06",
+        "opened": 1924,
+        "closed": 1940,
+        "sourceMapYear": 1928,
+        "geometrySource": "historical_map"
+      },
+      {
+        "routeGroup": "十勝鉄道 美生線（藤～基松～常盤 存続・八千代線接続基幹区間）",
+        "id": "tokachi-bisei-fuji-tokiwa-1924-1949",
+        "routeId": "route_EB02_11414_bisei",
+        "n05RouteGroupKey": "4::十勝鉄道::美生線",
+        "name": "美生線（藤～常盤）",
+        "operator": "十勝鉄道",
+        "operatorType": "other",
+        "validFrom": 1924,
+        "validTo": 1949,
+        "validFromDate": "1924-02-08",
+        "opened": 1924,
+        "sourceMapYear": 1928,
+        "geometrySource": "historical_map"
+      },
+      {
+        "routeGroup": "十勝鉄道 太平支線（南太平～太平 1.8km）",
+        "id": "tokachi-taihei-branch-1925-1929",
+        "routeId": "route_tokachi_taihei_branch",
+        "name": "太平支線",
+        "operator": "十勝鉄道",
+        "operatorType": "other",
+        "validFrom": 1925,
+        "validTo": 1929,
+        "validFromDate": "1925-06-10",
+        "validToDate": "1929-12-12",
+        "opened": 1925,
+        "closed": 1929,
+        "sourceMapYear": 1928,
+        "geometrySource": "historical_map"
+      }
+    ],
+    "featurePropertySchema": {
+      "required": [
+        "id",
+        "routeId",
+        "name",
+        "validFrom",
+        "validTo",
+        "historyNote"
+      ],
+      "optional": [
+        "operator",
+        "operatorType",
+        "opened",
+        "closed",
+        "n05RouteGroupKey",
+        "sourceInfo",
+        "sourceUrl",
+        "confidence",
+        "geometrySource",
+        "sourceMapYear",
+        "mapVerified",
+        "validFromDate",
+        "validToDate"
+      ]
     }
   },
   "features": []
